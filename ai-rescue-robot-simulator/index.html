@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <meta name="description" content="AI Rescue Robot Simulator — An educational 3D game demonstrating BFS, DFS, Best-First, and A* search algorithms through an interactive rescue robot mission.">
+    <title>AI Rescue Robot Simulator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- THREE.JS CANVAS CONTAINER                          -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="game-canvas-container">
+        <canvas id="game-canvas"></canvas>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- LOADING SCREEN                                     -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="loading-screen" class="screen active">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <div class="logo-icon">
+                    <div class="logo-ring"></div>
+                    <div class="logo-ring ring-2"></div>
+                    <div class="logo-core">AI</div>
+                </div>
+            </div>
+            <h1 class="loading-title">AI RESCUE ROBOT</h1>
+            <p class="loading-subtitle">SIMULATOR</p>
+            <div class="loading-bar-container">
+                <div class="loading-bar" id="loading-bar"></div>
+            </div>
+            <p class="loading-text" id="loading-text">Initializing systems...</p>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- MAIN MENU                                          -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="main-menu" class="screen">
+        <div class="menu-bg-particles" id="menu-particles"></div>
+        <div class="menu-content">
+            <div class="menu-header">
+                <div class="menu-logo-small">
+                    <span class="logo-bracket">[</span>
+                    <span class="logo-text-ai">AI</span>
+                    <span class="logo-bracket">]</span>
+                </div>
+                <h1 class="menu-title">RESCUE ROBOT<br><span class="title-accent">SIMULATOR</span></h1>
+                <p class="menu-tagline">Master AI Search Algorithms Through Interactive Rescue Missions</p>
+            </div>
+            <div class="menu-buttons">
+                <button class="btn btn-primary btn-glow" id="btn-play">
+                    <span class="btn-icon">▶</span>
+                    <span class="btn-label">START MISSION</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-level-select">
+                    <span class="btn-icon">◆</span>
+                    <span class="btn-label">SELECT LEVEL</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-analytics">
+                    <span class="btn-icon">📊</span>
+                    <span class="btn-label">ANALYTICS</span>
+                </button>
+                <button class="btn btn-secondary" id="btn-settings-menu">
+                    <span class="btn-icon">⚙</span>
+                    <span class="btn-label">SETTINGS</span>
+                </button>
+            </div>
+            <div class="menu-footer">
+                <p>VTU 4th Sem — Artificial Intelligence | Search Algorithms Demo</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- LEVEL SELECT                                       -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="level-select-screen" class="screen">
+        <div class="screen-panel">
+            <button class="btn-back" id="btn-back-levels">← BACK</button>
+            <h2 class="panel-title">SELECT MISSION</h2>
+            <div class="level-grid" id="level-grid">
+                <!-- Levels injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SETTINGS                                           -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="settings-screen" class="screen">
+        <div class="screen-panel">
+            <button class="btn-back" id="btn-back-settings">← BACK</button>
+            <h2 class="panel-title">SETTINGS</h2>
+            <div class="settings-group">
+                <div class="setting-row">
+                    <label>Master Volume</label>
+                    <input type="range" id="setting-master-vol" min="0" max="100" value="50" class="slider">
+                    <span class="slider-value" id="val-master-vol">50%</span>
+                </div>
+                <div class="setting-row">
+                    <label>Music Volume</label>
+                    <input type="range" id="setting-music-vol" min="0" max="100" value="30" class="slider">
+                    <span class="slider-value" id="val-music-vol">30%</span>
+                </div>
+                <div class="setting-row">
+                    <label>SFX Volume</label>
+                    <input type="range" id="setting-sfx-vol" min="0" max="100" value="60" class="slider">
+                    <span class="slider-value" id="val-sfx-vol">60%</span>
+                </div>
+                <div class="setting-row">
+                    <label>AI Step Speed (ms)</label>
+                    <input type="range" id="setting-ai-speed" min="10" max="200" value="50" class="slider">
+                    <span class="slider-value" id="val-ai-speed">50ms</span>
+                </div>
+                <div class="setting-row">
+                    <label>Graphics Quality</label>
+                    <select id="setting-quality" class="select-input">
+                        <option value="low">Low</option>
+                        <option value="medium" selected>Medium</option>
+                        <option value="high">High</option>
+                    </select>
+                </div>
+                <div class="setting-row">
+                    <label>Show Minimap</label>
+                    <label class="toggle">
+                        <input type="checkbox" id="setting-minimap" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- ANALYTICS SCREEN                                   -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="analytics-screen" class="screen">
+        <div class="screen-panel analytics-panel">
+            <button class="btn-back" id="btn-back-analytics">← BACK</button>
+            <h2 class="panel-title">ALGORITHM ANALYTICS</h2>
+            <div class="charts-container">
+                <div class="chart-card">
+                    <h3>Nodes Explored</h3>
+                    <canvas id="chart-nodes" width="400" height="250"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Path Length</h3>
+                    <canvas id="chart-path" width="400" height="250"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Execution Time (ms)</h3>
+                    <canvas id="chart-time" width="400" height="250"></canvas>
+                </div>
+                <div class="chart-card">
+                    <h3>Rescue Efficiency</h3>
+                    <canvas id="chart-efficiency" width="400" height="250"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- IN-GAME HUD                                        -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="game-hud" class="hud hidden">
+        <!-- Top Bar -->
+        <div class="hud-top">
+            <div class="hud-stat" id="hud-timer">
+                <span class="hud-label">TIME</span>
+                <span class="hud-value" id="hud-timer-value">02:00</span>
+            </div>
+            <div class="hud-stat" id="hud-level-badge">
+                <span class="hud-label">MISSION</span>
+                <span class="hud-value" id="hud-level-value">Level 1</span>
+            </div>
+            <div class="hud-stat">
+                <span class="hud-label">SCORE</span>
+                <span class="hud-value" id="hud-score-value">0</span>
+            </div>
+            <div class="hud-stat">
+                <span class="hud-label">SURVIVORS</span>
+                <span class="hud-value" id="hud-survivors-value">0 / 3</span>
+            </div>
+        </div>
+
+        <!-- Algorithm Selector -->
+        <div class="hud-algorithm-bar">
+            <div class="algo-selector">
+                <button class="algo-btn active" data-algo="BFS" id="algo-btn-bfs">BFS</button>
+                <button class="algo-btn" data-algo="DFS" id="algo-btn-dfs">DFS</button>
+                <button class="algo-btn" data-algo="BEST_FIRST" id="algo-btn-best">Best-First</button>
+                <button class="algo-btn" data-algo="A_STAR" id="algo-btn-astar">A*</button>
+            </div>
+            <div class="algo-controls">
+                <button class="btn btn-sm btn-ai" id="btn-run-ai" title="Run AI pathfinding">
+                    🤖 RUN AI
+                </button>
+                <button class="btn btn-sm btn-manual" id="btn-manual" title="Manual control">
+                    🎮 MANUAL
+                </button>
+            </div>
+        </div>
+
+        <!-- Bottom controls -->
+        <div class="hud-bottom">
+            <button class="btn btn-sm btn-icon-only" id="btn-pause" title="Pause">⏸</button>
+            <div class="hud-compass" id="hud-compass">
+                <div class="compass-arrow" id="compass-arrow"></div>
+                <span>N</span>
+            </div>
+        </div>
+
+        <!-- Minimap -->
+        <div class="minimap-container" id="minimap-container">
+            <canvas id="minimap-canvas" width="180" height="180"></canvas>
+            <div class="minimap-label">MINIMAP</div>
+        </div>
+
+        <!-- Educational Panel (right side) -->
+        <div class="edu-panel" id="edu-panel">
+            <div class="edu-header" id="edu-toggle">
+                <span>📖 AI INSIGHTS</span>
+                <span class="edu-collapse">▶</span>
+            </div>
+            <div class="edu-body" id="edu-body">
+                <div class="edu-row">
+                    <span class="edu-label">Algorithm</span>
+                    <span class="edu-value" id="edu-algo-name">BFS</span>
+                </div>
+                <div class="edu-row">
+                    <span class="edu-label">Time Complexity</span>
+                    <span class="edu-value mono" id="edu-time-complex">O(V+E)</span>
+                </div>
+                <div class="edu-row">
+                    <span class="edu-label">Space Complexity</span>
+                    <span class="edu-value mono" id="edu-space-complex">O(V)</span>
+                </div>
+                <hr class="edu-divider">
+                <div class="edu-row">
+                    <span class="edu-label">Nodes Explored</span>
+                    <span class="edu-value highlight" id="edu-nodes">0</span>
+                </div>
+                <div class="edu-row">
+                    <span class="edu-label">Path Length</span>
+                    <span class="edu-value highlight" id="edu-path-len">0</span>
+                </div>
+                <div class="edu-row">
+                    <span class="edu-label">Exec Time</span>
+                    <span class="edu-value highlight" id="edu-exec-time">0 ms</span>
+                </div>
+                <div class="edu-row">
+                    <span class="edu-label">Rescued</span>
+                    <span class="edu-value highlight" id="edu-rescued">0</span>
+                </div>
+                <hr class="edu-divider">
+                <div class="edu-description" id="edu-description">
+                    Explores all nodes at the present depth before moving to nodes at the next depth level.
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile touch controls -->
+        <div class="touch-controls hidden" id="touch-controls">
+            <div class="touch-joystick" id="touch-joystick">
+                <div class="joystick-base">
+                    <div class="joystick-knob" id="joystick-knob"></div>
+                </div>
+            </div>
+            <div class="touch-buttons">
+                <button class="touch-btn" id="touch-ai">🤖</button>
+                <button class="touch-btn" id="touch-pause">⏸</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- PAUSE MENU                                         -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="pause-menu" class="screen overlay">
+        <div class="overlay-panel">
+            <h2 class="panel-title">MISSION PAUSED</h2>
+            <div class="pause-buttons">
+                <button class="btn btn-primary" id="btn-resume">
+                    <span class="btn-icon">▶</span> RESUME
+                </button>
+                <button class="btn btn-secondary" id="btn-restart">
+                    <span class="btn-icon">↻</span> RESTART
+                </button>
+                <button class="btn btn-secondary" id="btn-settings-pause">
+                    <span class="btn-icon">⚙</span> SETTINGS
+                </button>
+                <button class="btn btn-danger" id="btn-quit">
+                    <span class="btn-icon">✕</span> QUIT TO MENU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- GAME OVER SCREEN                                   -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="gameover-screen" class="screen overlay">
+        <div class="overlay-panel gameover-panel">
+            <div class="gameover-icon">⚠</div>
+            <h2 class="panel-title red-glow">MISSION FAILED</h2>
+            <p class="gameover-subtitle" id="gameover-reason">Time ran out!</p>
+            <div class="result-stats">
+                <div class="result-row">
+                    <span>Survivors Rescued</span>
+                    <span id="go-survivors">0 / 3</span>
+                </div>
+                <div class="result-row">
+                    <span>Score</span>
+                    <span id="go-score">0</span>
+                </div>
+                <div class="result-row">
+                    <span>Algorithm Used</span>
+                    <span id="go-algorithm">BFS</span>
+                </div>
+            </div>
+            <div class="pause-buttons">
+                <button class="btn btn-primary" id="btn-retry">
+                    <span class="btn-icon">↻</span> RETRY
+                </button>
+                <button class="btn btn-secondary" id="btn-menu-go">
+                    <span class="btn-icon">⌂</span> MAIN MENU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- VICTORY SCREEN                                     -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="victory-screen" class="screen overlay">
+        <div class="overlay-panel victory-panel">
+            <div class="victory-stars" id="victory-stars">
+                <span class="star">★</span>
+                <span class="star">★</span>
+                <span class="star">★</span>
+            </div>
+            <h2 class="panel-title green-glow">MISSION COMPLETE</h2>
+            <div class="result-stats">
+                <div class="result-row">
+                    <span>Survivors Rescued</span>
+                    <span id="vic-survivors">3 / 3</span>
+                </div>
+                <div class="result-row">
+                    <span>Time Remaining</span>
+                    <span id="vic-time">01:23</span>
+                </div>
+                <div class="result-row">
+                    <span>Score</span>
+                    <span id="vic-score" class="highlight">2,500</span>
+                </div>
+                <div class="result-row">
+                    <span>Algorithm</span>
+                    <span id="vic-algorithm">A*</span>
+                </div>
+                <div class="result-row">
+                    <span>Nodes Explored</span>
+                    <span id="vic-nodes">142</span>
+                </div>
+                <div class="result-row">
+                    <span>Path Efficiency</span>
+                    <span id="vic-efficiency">87%</span>
+                </div>
+            </div>
+            <div class="pause-buttons">
+                <button class="btn btn-primary" id="btn-next-level">
+                    <span class="btn-icon">▶</span> NEXT MISSION
+                </button>
+                <button class="btn btn-secondary" id="btn-replay">
+                    <span class="btn-icon">↻</span> REPLAY
+                </button>
+                <button class="btn btn-secondary" id="btn-menu-vic">
+                    <span class="btn-icon">⌂</span> MAIN MENU
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- NOTIFICATION TOAST                                 -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <div id="toast-container"></div>
+
+    <!-- ═══════════════════════════════════════════════════ -->
+    <!-- SCRIPTS                                            -->
+    <!-- ═══════════════════════════════════════════════════ -->
+    <script src="https://unpkg.com/three@0.160.0/build/three.module.js" type="module"></script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>
